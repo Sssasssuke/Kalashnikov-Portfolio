@@ -1,0 +1,1921 @@
+{
+  "fields": [
+    {
+      "id": "genre",
+      "group": "art",
+      "level": 0,
+      "label": [
+        "Жанр",
+        "Genre"
+      ],
+      "options": [
+        [
+          "Авторское кино",
+          "Arthouse cinema"
+        ],
+        [
+          "Драма",
+          "Narrative drama"
+        ],
+        [
+          "Документальное кино",
+          "Observational documentary"
+        ],
+        [
+          "Неонуар",
+          "Neo-noir"
+        ],
+        [
+          "Имиджевая реклама",
+          "Premium brand film"
+        ],
+        [
+          "Научная фантастика",
+          "Science fiction"
+        ],
+        [
+          "Триллер",
+          "Psychological thriller"
+        ],
+        [
+          "Fashion editorial",
+          "Fashion editorial"
+        ],
+        [
+          "Сюрреализм",
+          "Surrealism"
+        ],
+        [
+          "Романтическое кино",
+          "Romantic cinema"
+        ]
+      ]
+    },
+    {
+      "id": "mood",
+      "group": "art",
+      "level": 0,
+      "label": [
+        "Атмосфера",
+        "Mood"
+      ],
+      "options": [
+        [
+          "Тихая ностальгия",
+          "Quiet nostalgia"
+        ],
+        [
+          "Повседневная естественность",
+          "Understated everyday realism"
+        ],
+        [
+          "Меланхолия",
+          "Melancholy"
+        ],
+        [
+          "Тревожное ожидание",
+          "Uneasy anticipation"
+        ],
+        [
+          "Спонтанная радость",
+          "Spontaneous joy"
+        ],
+        [
+          "Интимность",
+          "Emotional intimacy"
+        ],
+        [
+          "Сновидческая атмосфера",
+          "Dreamlike atmosphere"
+        ],
+        [
+          "Величественность",
+          "Epic scale"
+        ],
+        [
+          "Сдержанное напряжение",
+          "Subtle tension"
+        ]
+      ]
+    },
+    {
+      "id": "era",
+      "group": "art",
+      "level": 1,
+      "label": [
+        "Эпоха",
+        "Period"
+      ],
+      "options": [
+        [
+          "Современность",
+          "Present day"
+        ],
+        [
+          "1970-е",
+          "1970s"
+        ],
+        [
+          "1980-е",
+          "1980s"
+        ],
+        [
+          "1990-е",
+          "1990s"
+        ],
+        [
+          "2000-е",
+          "Early 2000s"
+        ]
+      ]
+    },
+    {
+      "id": "shot",
+      "group": "camera",
+      "level": 0,
+      "label": [
+        "Крупность",
+        "Shot size"
+      ],
+      "options": [
+        [
+          "Экстремально крупный план",
+          "Extreme close-up"
+        ],
+        [
+          "Крупный план",
+          "Close-up"
+        ],
+        [
+          "Средне-крупный план",
+          "Medium close-up"
+        ],
+        [
+          "Средний план",
+          "Medium shot"
+        ],
+        [
+          "Полный рост",
+          "Full-body shot"
+        ],
+        [
+          "Общий план",
+          "Wide shot"
+        ],
+        [
+          "Дальний план",
+          "Extreme wide shot"
+        ],
+        [
+          "Макросъёмка",
+          "Macro detail shot"
+        ]
+      ]
+    },
+    {
+      "id": "angle",
+      "group": "camera",
+      "level": 0,
+      "label": [
+        "Ракурс",
+        "Angle"
+      ],
+      "options": [
+        [
+          "На уровне глаз",
+          "Eye-level perspective"
+        ],
+        [
+          "Нижний ракурс",
+          "Low-angle perspective"
+        ],
+        [
+          "С уровня земли",
+          "Ground-level perspective"
+        ],
+        [
+          "Верхний ракурс",
+          "High-angle perspective"
+        ],
+        [
+          "Строго сверху",
+          "Top-down perspective"
+        ],
+        [
+          "Через плечо",
+          "Over-the-shoulder perspective"
+        ],
+        [
+          "От первого лица",
+          "First-person perspective"
+        ],
+        [
+          "Наклонённый горизонт",
+          "Dutch angle"
+        ],
+        [
+          "Экстремально нижний ракурс",
+          "Extreme low angle"
+        ]
+      ]
+    },
+    {
+      "id": "comp",
+      "group": "camera",
+      "level": 0,
+      "label": [
+        "Композиция",
+        "Composition"
+      ],
+      "options": [
+        [
+          "Асимметричная композиция",
+          "Asymmetrical composition"
+        ],
+        [
+          "Симметричная композиция",
+          "Symmetrical composition"
+        ],
+        [
+          "Многоплановая композиция",
+          "Layered foreground, midground and background"
+        ],
+        [
+          "Негативное пространство",
+          "Strong negative space"
+        ],
+        [
+          "Перекрытие передним планом",
+          "Foreground occlusion"
+        ],
+        [
+          "Правило третей",
+          "Rule-of-thirds composition"
+        ],
+        [
+          "Направляющие линии",
+          "Leading lines"
+        ],
+        [
+          "Кадр внутри кадра",
+          "Frame within a frame"
+        ],
+        [
+          "Частичное кадрирование",
+          "Intentional partial cropping"
+        ]
+      ]
+    },
+    {
+      "id": "lens",
+      "group": "camera",
+      "level": 1,
+      "label": [
+        "Фокусное расстояние",
+        "Focal length"
+      ],
+      "options": [
+        [
+          "14 мм",
+          "14mm lens"
+        ],
+        [
+          "24 мм",
+          "24mm lens"
+        ],
+        [
+          "28 мм",
+          "28mm lens"
+        ],
+        [
+          "35 мм",
+          "35mm lens"
+        ],
+        [
+          "40 мм",
+          "40mm lens"
+        ],
+        [
+          "50 мм",
+          "50mm lens"
+        ],
+        [
+          "65 мм",
+          "65mm lens"
+        ],
+        [
+          "85 мм",
+          "85mm lens"
+        ],
+        [
+          "100 мм",
+          "100mm lens"
+        ],
+        [
+          "135 мм",
+          "135mm lens"
+        ],
+        [
+          "200 мм",
+          "200mm lens"
+        ]
+      ]
+    },
+    {
+      "id": "optics",
+      "group": "camera",
+      "level": 1,
+      "label": [
+        "Оптика",
+        "Optics"
+      ],
+      "options": [
+        [
+          "Сферическая",
+          "Spherical optics"
+        ],
+        [
+          "Винтажная сферическая",
+          "Vintage spherical optics"
+        ],
+        [
+          "Анаморфотная",
+          "Anamorphic optics"
+        ],
+        [
+          "Макро",
+          "Macro optics"
+        ],
+        [
+          "Tilt-shift",
+          "Tilt-shift optics"
+        ],
+        [
+          "Fisheye",
+          "Fisheye optics"
+        ]
+      ]
+    },
+    {
+      "id": "aperture",
+      "group": "camera",
+      "level": 1,
+      "label": [
+        "Диафрагма",
+        "Aperture"
+      ],
+      "options": [
+        [
+          "f/1.4",
+          "f/1.4"
+        ],
+        [
+          "f/2",
+          "f/2"
+        ],
+        [
+          "f/2.8",
+          "f/2.8"
+        ],
+        [
+          "f/4",
+          "f/4"
+        ],
+        [
+          "f/5.6",
+          "f/5.6"
+        ],
+        [
+          "f/8",
+          "f/8"
+        ],
+        [
+          "f/11",
+          "f/11"
+        ]
+      ]
+    },
+    {
+      "id": "dof",
+      "group": "camera",
+      "level": 1,
+      "label": [
+        "Глубина резкости",
+        "Depth of field"
+      ],
+      "options": [
+        [
+          "Экстремально малая",
+          "Extremely shallow depth of field"
+        ],
+        [
+          "Малая",
+          "Shallow depth of field"
+        ],
+        [
+          "Умеренная",
+          "Moderate depth of field"
+        ],
+        [
+          "Глубокая",
+          "Deep focus"
+        ]
+      ]
+    },
+    {
+      "id": "focus",
+      "group": "camera",
+      "level": 1,
+      "label": [
+        "Фокус",
+        "Focus"
+      ],
+      "options": [
+        [
+          "На ближайшем глазу",
+          "Focus on the nearest eye"
+        ],
+        [
+          "На руках",
+          "Focus on the hands"
+        ],
+        [
+          "На главном объекте",
+          "Focus on the main subject"
+        ],
+        [
+          "На переднем плане",
+          "Foreground focus"
+        ],
+        [
+          "На среднем плане",
+          "Midground focus"
+        ],
+        [
+          "На заднем плане",
+          "Background focus"
+        ]
+      ]
+    },
+    {
+      "id": "camera",
+      "group": "camera",
+      "level": 2,
+      "label": [
+        "Камера",
+        "Camera body"
+      ],
+      "options": [
+        [
+          "ARRI Alexa Mini LF",
+          "ARRI Alexa Mini LF"
+        ],
+        [
+          "ARRI Alexa 35",
+          "ARRI Alexa 35"
+        ],
+        [
+          "Sony Venice 2",
+          "Sony Venice 2"
+        ],
+        [
+          "RED V-Raptor",
+          "RED V-Raptor"
+        ],
+        [
+          "35-мм киноплёнка",
+          "35mm film camera"
+        ],
+        [
+          "16-мм киноплёнка",
+          "16mm film camera"
+        ],
+        [
+          "65-мм киноплёнка",
+          "65mm film camera"
+        ]
+      ]
+    },
+    {
+      "id": "distance",
+      "group": "camera",
+      "level": 2,
+      "label": [
+        "Дистанция",
+        "Distance"
+      ],
+      "options": [
+        [
+          "Вплотную к объекту",
+          "Camera very close to the subject"
+        ],
+        [
+          "На расстоянии вытянутой руки",
+          "Camera at arm’s length"
+        ],
+        [
+          "Наблюдение издалека",
+          "Observational camera from a distance"
+        ]
+      ]
+    },
+    {
+      "id": "source",
+      "group": "light",
+      "level": 0,
+      "label": [
+        "Источник",
+        "Light source"
+      ],
+      "options": [
+        [
+          "Свет из окна",
+          "Window light"
+        ],
+        [
+          "Уличный фонарь",
+          "Streetlamp"
+        ],
+        [
+          "Пасмурное небо",
+          "Overcast skylight"
+        ],
+        [
+          "Прямое солнце",
+          "Direct sunlight"
+        ],
+        [
+          "Свеча или огонь",
+          "Candlelight or firelight"
+        ],
+        [
+          "Свет экрана",
+          "Screen light"
+        ],
+        [
+          "Лампа",
+          "Practical lamp"
+        ],
+        [
+          "Студийный источник",
+          "Studio light"
+        ],
+        [
+          "Автомобильные фары",
+          "Headlights"
+        ],
+        [
+          "Неоновая вывеска",
+          "Neon sign"
+        ],
+        [
+          "Отражённый свет",
+          "Bounced light"
+        ],
+        [
+          "Лунный свет",
+          "Moonlight"
+        ]
+      ]
+    },
+    {
+      "id": "quality",
+      "group": "light",
+      "level": 0,
+      "label": [
+        "Характер света",
+        "Light quality"
+      ],
+      "options": [
+        [
+          "Мягкий рассеянный",
+          "Soft diffused light"
+        ],
+        [
+          "Жёсткий направленный",
+          "Hard directional light"
+        ],
+        [
+          "Глубокие естественные тени",
+          "Low-key light with deep natural shadows"
+        ],
+        [
+          "Мягкий контраст",
+          "Soft low-contrast lighting"
+        ],
+        [
+          "Высокий контраст",
+          "High-contrast lighting"
+        ],
+        [
+          "Светлый ключ",
+          "High-key lighting"
+        ]
+      ]
+    },
+    {
+      "id": "direction",
+      "group": "light",
+      "level": 0,
+      "label": [
+        "Направление",
+        "Direction"
+      ],
+      "options": [
+        [
+          "Слева от камеры",
+          "Camera-left"
+        ],
+        [
+          "Справа от камеры",
+          "Camera-right"
+        ],
+        [
+          "Сзади",
+          "From behind"
+        ],
+        [
+          "Сверху",
+          "From above"
+        ],
+        [
+          "Снизу",
+          "From below"
+        ],
+        [
+          "Спереди",
+          "From the front"
+        ]
+      ]
+    },
+    {
+      "id": "fill",
+      "group": "light",
+      "level": 1,
+      "label": [
+        "Дополнительный свет",
+        "Fill light"
+      ],
+      "options": [
+        [
+          "Без заполнения",
+          "No additional fill"
+        ],
+        [
+          "Холодный свет окружения",
+          "Cool ambient fill"
+        ],
+        [
+          "Тёплый источник на фоне",
+          "Warm background practical"
+        ],
+        [
+          "Контровой свет",
+          "Subtle rim light"
+        ],
+        [
+          "Отражённый свет",
+          "Bounced fill"
+        ],
+        [
+          "Negative fill",
+          "Negative fill"
+        ]
+      ]
+    },
+    {
+      "id": "scheme",
+      "group": "light",
+      "level": 1,
+      "label": [
+        "Схема света",
+        "Lighting scheme"
+      ],
+      "options": [
+        [
+          "Рембрандтовский свет",
+          "Rembrandt lighting"
+        ],
+        [
+          "Раздельный свет",
+          "Split lighting"
+        ],
+        [
+          "Бабочка",
+          "Butterfly lighting"
+        ],
+        [
+          "Петля",
+          "Loop lighting"
+        ],
+        [
+          "Светотень",
+          "Chiaroscuro"
+        ],
+        [
+          "Book light",
+          "Book light"
+        ],
+        [
+          "Силуэт",
+          "Silhouette lighting"
+        ]
+      ]
+    },
+    {
+      "id": "temp",
+      "group": "light",
+      "level": 2,
+      "label": [
+        "Температура источника",
+        "Source temperature"
+      ],
+      "options": [
+        [
+          "Тёплый 2700–3200 K",
+          "Warm 2700–3200K source"
+        ],
+        [
+          "Нейтральный 4000–4500 K",
+          "Neutral 4000–4500K source"
+        ],
+        [
+          "Дневной 5500–6500 K",
+          "Daylight 5500–6500K source"
+        ],
+        [
+          "Холодный 7000–9000 K",
+          "Cool 7000–9000K source"
+        ]
+      ]
+    },
+    {
+      "id": "falloff",
+      "group": "light",
+      "level": 2,
+      "label": [
+        "Затухание света",
+        "Light falloff"
+      ],
+      "options": [
+        [
+          "Плавное затухание",
+          "Gradual light falloff"
+        ],
+        [
+          "Локальный свет с быстрым затуханием",
+          "Localized light with rapid falloff"
+        ]
+      ]
+    },
+    {
+      "id": "acting",
+      "group": "body",
+      "level": 0,
+      "label": [
+        "Актёрская игра",
+        "Performance"
+      ],
+      "options": [
+        [
+          "Герой не замечает камеру",
+          "Subject unaware of the camera"
+        ],
+        [
+          "Сдержанная микромимика",
+          "Restrained microexpressions"
+        ],
+        [
+          "Спонтанный смех",
+          "Spontaneous laughter"
+        ],
+        [
+          "Расслабленная пластика",
+          "Relaxed natural body language"
+        ],
+        [
+          "Скрытое напряжение",
+          "Subtle physical tension"
+        ],
+        [
+          "Опущенные от усталости плечи",
+          "Shoulders lowered with fatigue"
+        ]
+      ]
+    },
+    {
+      "id": "body",
+      "group": "body",
+      "level": 0,
+      "label": [
+        "Физика тела",
+        "Body mechanics"
+      ],
+      "options": [
+        [
+          "Естественное распределение веса",
+          "Believable body weight distribution"
+        ],
+        [
+          "Вес на опорной ноге, колено согнуто под нагрузкой",
+          "Weight on the supporting leg, knee naturally bent under load"
+        ],
+        [
+          "Тело в середине шага, естественный перенос веса",
+          "Body captured mid-stride with natural weight transfer"
+        ],
+        [
+          "Корпус наклонён по направлению движения",
+          "Torso leaning in the direction of movement"
+        ],
+        [
+          "Руки и плечи реагируют на тяжесть предмета",
+          "Arms and shoulders responding to the weight of an object"
+        ],
+        [
+          "Естественная сидячая поза с точками опоры",
+          "Believable seated posture and points of support"
+        ],
+        [
+          "Неподвижная стойка",
+          "Motionless standing posture"
+        ]
+      ]
+    },
+    {
+      "id": "gaze",
+      "group": "body",
+      "level": 1,
+      "label": [
+        "Взгляд",
+        "Gaze"
+      ],
+      "options": [
+        [
+          "За пределы кадра",
+          "Off-screen gaze"
+        ],
+        [
+          "Вниз",
+          "Lowered gaze"
+        ],
+        [
+          "Вверх",
+          "Upward gaze"
+        ],
+        [
+          "На предмет",
+          "Gaze focused on an object"
+        ],
+        [
+          "В объектив",
+          "Direct eye contact with camera"
+        ],
+        [
+          "На другого героя",
+          "Gaze toward another character"
+        ]
+      ]
+    },
+    {
+      "id": "contact",
+      "group": "body",
+      "level": 1,
+      "label": [
+        "Физический контакт",
+        "Physical contact"
+      ],
+      "options": [
+        [
+          "Реалистичный захват пальцами",
+          "Believable finger placement and grip"
+        ],
+        [
+          "Ткань сминается при контакте",
+          "Fabric compressing at contact points"
+        ],
+        [
+          "Контактные тени",
+          "Physically plausible contact shadows"
+        ],
+        [
+          "Распределение веса предмета",
+          "Believable weight and balance of the held object"
+        ]
+      ]
+    },
+    {
+      "id": "reaction",
+      "group": "body",
+      "level": 1,
+      "label": [
+        "Реакция окружения",
+        "Environmental response"
+      ],
+      "options": [
+        [
+          "Волосы и ткань реагируют на ветер",
+          "Hair and fabric reacting consistently to wind"
+        ],
+        [
+          "Одежда движется по инерции",
+          "Clothing following the inertia of body movement"
+        ],
+        [
+          "Снег разлетается из-под обуви",
+          "Snow displaced naturally by footwear"
+        ],
+        [
+          "Вода образует брызги",
+          "Physically plausible water splashes"
+        ],
+        [
+          "Дым рассеивается воздушными потоками",
+          "Smoke dispersing through air currents"
+        ],
+        [
+          "Снег тает на коже",
+          "Snow melting on warm skin"
+        ],
+        [
+          "Мокрая ткань тяжелеет",
+          "Wet fabric hanging heavily"
+        ],
+        [
+          "Пыль поднимается при движении",
+          "Dust disturbed by movement"
+        ],
+        [
+          "Волосы неподвижны",
+          "Hair remains motionless"
+        ]
+      ]
+    },
+    {
+      "id": "material",
+      "group": "body",
+      "level": 0,
+      "label": [
+        "Материал",
+        "Material"
+      ],
+      "options": [
+        [
+          "Стекло",
+          "Glass"
+        ],
+        [
+          "Металл",
+          "Metal"
+        ],
+        [
+          "Дерево",
+          "Wood"
+        ],
+        [
+          "Камень",
+          "Stone"
+        ],
+        [
+          "Керамика",
+          "Ceramic"
+        ],
+        [
+          "Ткань",
+          "Fabric"
+        ],
+        [
+          "Кожа",
+          "Leather"
+        ],
+        [
+          "Пластик",
+          "Plastic"
+        ],
+        [
+          "Замша",
+          "Suede"
+        ],
+        [
+          "Вода",
+          "Water"
+        ],
+        [
+          "Лёд",
+          "Ice"
+        ],
+        [
+          "Снег",
+          "Snow"
+        ],
+        [
+          "Мех",
+          "Fur"
+        ],
+        [
+          "Бумага",
+          "Paper"
+        ]
+      ]
+    },
+    {
+      "id": "surface",
+      "group": "body",
+      "level": 1,
+      "label": [
+        "Поведение материала",
+        "Material behavior"
+      ],
+      "options": [
+        [
+          "Реалистичные отражения",
+          "Physically plausible reflections"
+        ],
+        [
+          "Преломление света",
+          "Light refraction"
+        ],
+        [
+          "Естественная шероховатость",
+          "Natural surface roughness"
+        ],
+        [
+          "Деформация под нагрузкой",
+          "Deformation under pressure"
+        ],
+        [
+          "Подповерхностное рассеивание",
+          "Subsurface scattering"
+        ],
+        [
+          "Естественный износ",
+          "Natural wear"
+        ],
+        [
+          "Влажная поверхность",
+          "Wet surface"
+        ]
+      ]
+    },
+    {
+      "id": "vehicle",
+      "group": "body",
+      "level": 0,
+      "label": [
+        "Движение транспорта",
+        "Vehicle motion"
+      ],
+      "options": [
+        [
+          "Автомобиль стоит",
+          "Stationary vehicle"
+        ],
+        [
+          "Колёса вращаются, подвеска реагирует на дорогу",
+          "Rotating wheels and suspension reacting to the road"
+        ],
+        [
+          "Колёса выбрасывают снег",
+          "Wheels displacing snow"
+        ]
+      ]
+    },
+    {
+      "id": "space",
+      "group": "env",
+      "level": 0,
+      "label": [
+        "Локация",
+        "Location"
+      ],
+      "options": [
+        [
+          "Городская улица",
+          "City street"
+        ],
+        [
+          "Жилой двор",
+          "Residential courtyard"
+        ],
+        [
+          "Квартира",
+          "Apartment interior"
+        ],
+        [
+          "Студия",
+          "Studio"
+        ],
+        [
+          "Промышленное пространство",
+          "Industrial space"
+        ],
+        [
+          "Лес",
+          "Forest"
+        ],
+        [
+          "Горы",
+          "Mountains"
+        ],
+        [
+          "Пустыня",
+          "Desert"
+        ],
+        [
+          "Побережье",
+          "Coast"
+        ],
+        [
+          "Абстрактное пространство",
+          "Abstract space"
+        ]
+      ]
+    },
+    {
+      "id": "time",
+      "group": "env",
+      "level": 0,
+      "label": [
+        "Время суток",
+        "Time of day"
+      ],
+      "options": [
+        [
+          "Раннее утро",
+          "Early morning"
+        ],
+        [
+          "Полдень",
+          "Midday"
+        ],
+        [
+          "Золотой час",
+          "Golden hour"
+        ],
+        [
+          "Закат",
+          "Sunset"
+        ],
+        [
+          "Синий час",
+          "Blue hour"
+        ],
+        [
+          "Ночь",
+          "Late night"
+        ],
+        [
+          "Рассвет",
+          "Dawn"
+        ]
+      ]
+    },
+    {
+      "id": "weather",
+      "group": "env",
+      "level": 0,
+      "label": [
+        "Погода",
+        "Weather"
+      ],
+      "options": [
+        [
+          "Ясно",
+          "Clear weather"
+        ],
+        [
+          "Пасмурно",
+          "Overcast weather"
+        ],
+        [
+          "Снегопад",
+          "Heavy snowfall"
+        ],
+        [
+          "Дождь",
+          "Rainfall"
+        ],
+        [
+          "Туман",
+          "Dense fog"
+        ],
+        [
+          "Сильный ветер",
+          "Strong wind"
+        ],
+        [
+          "Штиль",
+          "Calm air"
+        ],
+        [
+          "Метель",
+          "Blizzard"
+        ]
+      ]
+    },
+    {
+      "id": "details",
+      "group": "env",
+      "level": 1,
+      "label": [
+        "Характер среды",
+        "Environmental detail"
+      ],
+      "options": [
+        [
+          "Следы человеческого присутствия",
+          "Subtle signs of human presence"
+        ],
+        [
+          "Износ материалов",
+          "Natural material wear"
+        ],
+        [
+          "Воздушная перспектива",
+          "Atmospheric perspective"
+        ],
+        [
+          "Многоплановое пространство",
+          "Deep layered environment"
+        ],
+        [
+          "Влажные поверхности",
+          "Wet surfaces"
+        ],
+        [
+          "Нетронутые сухие поверхности",
+          "Completely dry exposed surfaces"
+        ]
+      ]
+    },
+    {
+      "id": "palette",
+      "group": "color",
+      "level": 0,
+      "label": [
+        "Палитра",
+        "Palette"
+      ],
+      "options": [
+        [
+          "Естественная цветопередача",
+          "Natural environmental colors"
+        ],
+        [
+          "Холодные тени и тёплые локальные источники",
+          "Cool shadows and warm practical highlights"
+        ],
+        [
+          "Приглушённая палитра",
+          "Muted color palette"
+        ],
+        [
+          "Тёплая янтарная",
+          "Warm amber palette"
+        ],
+        [
+          "Землистая",
+          "Muted earthy tones"
+        ],
+        [
+          "Чёрно-белая",
+          "Black-and-white tonal rendering"
+        ],
+        [
+          "Пастельная",
+          "Restrained pastel palette"
+        ],
+        [
+          "Один цветовой акцент",
+          "Single intentional color accent"
+        ]
+      ]
+    },
+    {
+      "id": "exposure",
+      "group": "color",
+      "level": 0,
+      "label": [
+        "Экспозиция",
+        "Exposure"
+      ],
+      "options": [
+        [
+          "Сбалансированная экспозиция",
+          "Balanced natural exposure"
+        ],
+        [
+          "Слегка недоэкспонированный кадр",
+          "Slightly underexposed frame"
+        ],
+        [
+          "Глубокие тени с фактурой",
+          "Deep shadows with retained texture"
+        ],
+        [
+          "Светлый воздушный кадр",
+          "Luminous high-key exposure"
+        ],
+        [
+          "Силуэт",
+          "Silhouette-driven exposure"
+        ]
+      ]
+    },
+    {
+      "id": "film",
+      "group": "color",
+      "level": 1,
+      "label": [
+        "Цветовой профиль",
+        "Film response"
+      ],
+      "options": [
+        [
+          "Kodak Vision3 500T",
+          "Kodak Vision3 500T inspired color response"
+        ],
+        [
+          "Kodak Vision3 250D",
+          "Kodak Vision3 250D inspired color response"
+        ],
+        [
+          "Kodak Portra 400",
+          "Kodak Portra 400 inspired color response"
+        ],
+        [
+          "Fujifilm Eterna",
+          "Fujifilm Eterna inspired color response"
+        ],
+        [
+          "Cinestill 800T",
+          "Cinestill 800T inspired color response"
+        ],
+        [
+          "Современное цифровое кино",
+          "Contemporary digital cinema color response"
+        ]
+      ]
+    },
+    {
+      "id": "contrast",
+      "group": "color",
+      "level": 1,
+      "label": [
+        "Контраст",
+        "Contrast"
+      ],
+      "options": [
+        [
+          "Сдержанная насыщенность",
+          "Restrained saturation"
+        ],
+        [
+          "Мягкие тональные переходы",
+          "Soft tonal transitions"
+        ],
+        [
+          "Глубокий чёрный",
+          "Deep blacks"
+        ],
+        [
+          "Приподнятые чёрные",
+          "Subtly lifted blacks"
+        ],
+        [
+          "Плавный переход в светах",
+          "Gentle highlight roll-off"
+        ]
+      ]
+    },
+    {
+      "id": "movement",
+      "group": "video",
+      "level": 0,
+      "label": [
+        "Движение камеры",
+        "Camera movement"
+      ],
+      "options": [
+        [
+          "Статичная камера",
+          "Locked-off camera"
+        ],
+        [
+          "Ручная камера",
+          "Handheld camera"
+        ],
+        [
+          "Панорамирование",
+          "Pan"
+        ],
+        [
+          "Наклон камеры",
+          "Tilt"
+        ],
+        [
+          "Приближение камеры",
+          "Dolly-in"
+        ],
+        [
+          "Отдаление камеры",
+          "Dolly-out"
+        ],
+        [
+          "Следование за героем",
+          "Tracking shot"
+        ],
+        [
+          "Орбита",
+          "Orbit"
+        ],
+        [
+          "Зум",
+          "Zoom-in"
+        ]
+      ]
+    },
+    {
+      "id": "fps",
+      "group": "video",
+      "level": 1,
+      "label": [
+        "Частота кадров",
+        "Frame rate"
+      ],
+      "options": [
+        [
+          "24 fps",
+          "24 fps"
+        ],
+        [
+          "25 fps",
+          "25 fps"
+        ],
+        [
+          "30 fps",
+          "30 fps"
+        ],
+        [
+          "60 fps",
+          "60 fps"
+        ]
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "p01",
+      "label": [
+        "Ностальгическое кино",
+        "Nostalgic Cinema"
+      ],
+      "values": {
+        "genre": 0,
+        "mood": 0,
+        "lens": 3,
+        "comp": 0,
+        "quality": 0,
+        "palette": 2,
+        "contrast": 1,
+        "acting": 0
+      },
+      "effects": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "p02",
+      "label": [
+        "Зимнее воспоминание",
+        "Winter Memory"
+      ],
+      "values": {
+        "mood": 0,
+        "palette": 1,
+        "quality": 0,
+        "exposure": 1,
+        "contrast": 1
+      },
+      "effects": [
+        0,
+        5
+      ]
+    },
+    {
+      "id": "p03",
+      "label": [
+        "Камерная драма",
+        "Intimate Drama"
+      ],
+      "values": {
+        "genre": 1,
+        "mood": 5,
+        "shot": 2,
+        "lens": 5,
+        "dof": 2,
+        "acting": 1,
+        "quality": 0,
+        "direction": 0
+      },
+      "effects": [
+        7
+      ]
+    },
+    {
+      "id": "p04",
+      "label": [
+        "Кино повседневности",
+        "Everyday Cinema"
+      ],
+      "values": {
+        "mood": 1,
+        "genre": 1,
+        "lens": 3,
+        "palette": 0,
+        "acting": 0,
+        "body": 0
+      },
+      "effects": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": "p05",
+      "label": [
+        "Авторское кино",
+        "Arthouse"
+      ],
+      "values": {
+        "genre": 0,
+        "comp": 3,
+        "palette": 2,
+        "mood": 2
+      },
+      "effects": [
+        1
+      ]
+    },
+    {
+      "id": "p06",
+      "label": [
+        "История взросления",
+        "Coming of Age"
+      ],
+      "values": {
+        "mood": 4,
+        "lens": 1,
+        "acting": 0,
+        "palette": 0
+      },
+      "effects": [
+        1
+      ]
+    },
+    {
+      "id": "p07",
+      "label": [
+        "Неонуар",
+        "Neo-Noir"
+      ],
+      "values": {
+        "genre": 3,
+        "quality": 2,
+        "comp": 0,
+        "palette": 1,
+        "exposure": 2
+      },
+      "effects": [
+        0
+      ]
+    },
+    {
+      "id": "p08",
+      "label": [
+        "Психологический триллер",
+        "Psychological Thriller"
+      ],
+      "values": {
+        "genre": 6,
+        "mood": 8,
+        "comp": 4,
+        "quality": 4,
+        "palette": 2
+      },
+      "effects": [
+        1
+      ]
+    },
+    {
+      "id": "p09",
+      "label": [
+        "Светотень",
+        "Chiaroscuro"
+      ],
+      "values": {
+        "scheme": 4,
+        "quality": 4,
+        "fill": 0,
+        "exposure": 2,
+        "direction": 0
+      },
+      "effects": []
+    },
+    {
+      "id": "p10",
+      "label": [
+        "Синий час",
+        "Blue Hour"
+      ],
+      "values": {
+        "time": 4,
+        "palette": 1,
+        "exposure": 1,
+        "quality": 0
+      },
+      "effects": [
+        0
+      ]
+    },
+    {
+      "id": "p11",
+      "label": [
+        "Дождливая ночь",
+        "Rainy Night"
+      ],
+      "values": {
+        "time": 5,
+        "weather": 3,
+        "details": 4,
+        "palette": 1,
+        "exposure": 1
+      },
+      "effects": [
+        8
+      ]
+    },
+    {
+      "id": "p12",
+      "label": [
+        "Сновидческое кино",
+        "Dreamlike Cinema"
+      ],
+      "values": {
+        "mood": 6,
+        "contrast": 1,
+        "palette": 6
+      },
+      "effects": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "p13",
+      "label": [
+        "Наблюдательное документальное кино",
+        "Observational Documentary"
+      ],
+      "values": {
+        "genre": 2,
+        "mood": 1,
+        "acting": 0,
+        "palette": 0,
+        "lens": 3
+      },
+      "effects": [
+        9
+      ]
+    },
+    {
+      "id": "p14",
+      "label": [
+        "16-мм плёнка",
+        "16mm Film"
+      ],
+      "values": {
+        "camera": 5,
+        "palette": 2,
+        "contrast": 1
+      },
+      "effects": [
+        10,
+        1
+      ]
+    },
+    {
+      "id": "p15",
+      "label": [
+        "Кино девяностых",
+        "1990s Cinema"
+      ],
+      "values": {
+        "genre": 0,
+        "film": 0,
+        "contrast": 1,
+        "palette": 2
+      },
+      "effects": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "p16",
+      "label": [
+        "Чёрно-белое кино",
+        "Black & White Cinema"
+      ],
+      "values": {
+        "palette": 5,
+        "contrast": 2,
+        "quality": 4
+      },
+      "effects": [
+        0
+      ]
+    },
+    {
+      "id": "p17",
+      "label": [
+        "Имиджевое кино",
+        "Premium Brand Film"
+      ],
+      "values": {
+        "genre": 4,
+        "comp": 1,
+        "quality": 0,
+        "palette": 0,
+        "exposure": 0
+      },
+      "effects": [
+        8
+      ]
+    },
+    {
+      "id": "p18",
+      "label": [
+        "Кинематографичная fashion-съёмка",
+        "Cinematic Fashion"
+      ],
+      "values": {
+        "genre": 7,
+        "comp": 0,
+        "quality": 1,
+        "palette": 2
+      },
+      "effects": [
+        7
+      ]
+    },
+    {
+      "id": "p19",
+      "label": [
+        "Премиальная предметная съёмка",
+        "Luxury Product"
+      ],
+      "values": {
+        "genre": 4,
+        "source": 7,
+        "quality": 0,
+        "focus": 2,
+        "surface": 0,
+        "comp": 1
+      },
+      "effects": [
+        8
+      ]
+    },
+    {
+      "id": "p20",
+      "label": [
+        "Кинематографическая макросъёмка",
+        "Cinematic Macro"
+      ],
+      "values": {
+        "shot": 7,
+        "optics": 3,
+        "lens": 8,
+        "focus": 2,
+        "quality": 0,
+        "dof": 2
+      },
+      "effects": [
+        9
+      ]
+    },
+    {
+      "id": "p21",
+      "label": [
+        "Автомобильное кино",
+        "Automotive Cinema"
+      ],
+      "values": {
+        "genre": 4,
+        "comp": 2,
+        "lens": 1,
+        "surface": 0
+      },
+      "effects": [
+        8
+      ]
+    },
+    {
+      "id": "p22",
+      "label": [
+        "Эпический пейзаж",
+        "Epic Landscape"
+      ],
+      "values": {
+        "mood": 7,
+        "shot": 6,
+        "comp": 2,
+        "dof": 3,
+        "details": 2
+      },
+      "effects": [
+        5
+      ]
+    },
+    {
+      "id": "p23",
+      "label": [
+        "Архитектурное кино",
+        "Architectural Cinema"
+      ],
+      "values": {
+        "shot": 5,
+        "comp": 6,
+        "dof": 3,
+        "palette": 0
+      },
+      "effects": [
+        9
+      ]
+    },
+    {
+      "id": "p24",
+      "label": [
+        "Реалистичная фантастика",
+        "Sci-Fi Realism"
+      ],
+      "values": {
+        "genre": 5,
+        "comp": 2,
+        "quality": 4,
+        "palette": 2
+      },
+      "effects": [
+        8
+      ]
+    }
+  ],
+  "effects": [
+    [
+      "Мелкое плёночное зерно",
+      "Fine organic film grain"
+    ],
+    [
+      "Мягкость оптики",
+      "Subtle optical softness"
+    ],
+    [
+      "Ореолы вокруг ярких источников",
+      "Restrained halation"
+    ],
+    [
+      "Естественное размытие движения",
+      "Natural directional motion blur"
+    ],
+    [
+      "Хроматическая аберрация",
+      "Subtle chromatic aberration"
+    ],
+    [
+      "Атмосферная дымка",
+      "Atmospheric haze"
+    ],
+    [
+      "Лёгкое виньетирование",
+      "Subtle optical vignetting"
+    ],
+    [
+      "Естественная текстура кожи",
+      "Natural skin texture"
+    ],
+    [
+      "Реалистичные отражения",
+      "Physically plausible reflections"
+    ],
+    [
+      "Естественные несовершенства материалов",
+      "Natural material imperfections"
+    ],
+    [
+      "Выраженное зерно",
+      "Pronounced organic film grain"
+    ]
+  ]
+}
