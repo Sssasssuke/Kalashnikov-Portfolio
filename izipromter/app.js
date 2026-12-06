@@ -1,4 +1,5 @@
 import {config,groups,subjects,models} from './config.js';
+import {animateSpring,animateToggle,between,reduced,spring} from './studio-motion.js';
 import {catalog,validateCatalog} from './catalog.js';
 import * as E from './engine.js';
 import * as Storage from './storage.js';
@@ -44,11 +45,22 @@ const tileArt={
  color:['#fdabcb','#764ac8','<circle fill="#ffd7a1" cx="7" cy="8" r="4"/><circle fill="#fff" fill-opacity=".85" cx="13" cy="8" r="4"/><circle fill="#91d8ff" fill-opacity=".9" cx="10" cy="13" r="4"/>'],
  video:['#ffbe68','#db6817','<path fill="currentColor" d="M3 5h10v10H3zm11 3 4-2v8l-4-2z"/>']
 };
-function tile(key){const [top,bottom,shape]=tileArt[key];return `<span class="tool-tile" style="--tile-top:${top};--tile-bottom:${bottom}"><svg viewBox="0 0 20 20" aria-hidden="true">${shape}</svg></span>`;}
-function railItems(){
- return ['scene',...utilityPages].map(k=>`<button type="button" class="rail-item" data-action="page:${k}" ${k===page?'aria-current="page"':''}>${tile(k)}<span>${esc(title(k))}</span></button>`).join('');
+const outlineTiles={scene:'scan',art:'sparkles',camera:'camera',light:'sun',body:'person-standing',env:'mountain',color:'palette',video:'video'};
+function tile(key){
+ const icon=outlineTiles[key];
+ if(icon)return `<span class="tool-tile">${ico(icon)}</span>`;
+ const [top,bottom,shape]=tileArt[key];
+ return `<span class="tool-tile" style="--tile-top:${top};--tile-bottom:${bottom}"><svg viewBox="0 0 20 20" aria-hidden="true">${shape}</svg></span>`;
 }
-const button=(text,action,icon='',cls='')=>`<button type="button" class="${cls}" data-action="${esc(action)}" ${icon&&!text?`aria-label="${esc(action)}" title="${esc(action)}"`:''}>${icon?ico(icon):''}${esc(text)}</button>`;
+function railItems(){
+ return ['scene',...utilityPages].map(k=>`<button type="button" class="rail-item" data-action="page:${k}" aria-label="${esc(title(k))}" title="${esc(title(k))}" ${k===page?'aria-current="page"':''}>${tile(k)}<span>${esc(title(k))}</span></button>`).join('');
+}
+const button=(text,action,icon='',cls='')=>{
+ const content=icon==='copy'&&action.startsWith('copy:')
+  ?`<span class="copy-glyph" aria-hidden="true">${ico(icon)}${ico('check')}</span><span class="copy-label">${esc(text)}</span><span class="copy-done" aria-hidden="true">Скопировано</span>`
+  :(icon?ico(icon):'')+esc(text);
+ return `<button type="button" class="${cls}" data-action="${esc(action)}" ${icon&&!text?`aria-label="${esc(action)}" title="${esc(action)}"`:''}>${content}</button>`;
+};
 const iconButton=(label,action,icon)=>`<button type="button" class="icon-button" data-action="${action}" aria-label="${esc(label)}" title="${esc(label)}">${ico(icon)}</button>`;
 const segmented=(prefix,options,current)=>`<div class="segmented">${options.map(([v,label])=>`<button type="button" data-action="${prefix}:${v}" aria-pressed="${String(v)===String(current)}" class="${String(v)===String(current)?'selected':''}">${esc(label)}</button>`).join('')}</div>`;
 function help(id,label,copy){
@@ -70,12 +82,68 @@ function save(){
 function field(f,resolved,prefix=''){
  const a=s.values[f.id]||{mode:'off',value:null},v=resolved.values[f.id],selected=f.options.find(o=>o.id===v);
  const hint=[fieldHelp(f),selected&&optionHelp(f,selected)].filter(Boolean).join(' ');
- const explanation=resolved.reasons[f.id]?.[0]??(a.mode==='auto'?(a.source==='preset'?'Значение из пресета.':'Пока нет подходящего варианта.'):'');
+ const auto=a.mode==='auto'&&a.source!=='preset';
+ const canAuto=auto||resolved.available.has(f.id);
+ const explanation=resolved.reasons[f.id]?.[0]??(auto?'Для текущих настроек нет подходящего значения. Параметр не добавлен.':a.mode==='auto'&&v?'Значение из пресета.':'');
  return `<div class="field shot-field">${select(prefix+'v-'+f.id,fieldLabel(f),[['','Не указывать'],...f.options.map(o=>[o.id,o.label[0],optionHelp(f,o)])],v??'',hint)}
- <div class="mode-row"><div class="mode-label"><span id="label-mode-${f.id}">В промпте</span> ${help('mode-'+f.id,'В промпте','On — использовать выбранное значение. Off — не добавлять. Auto — подобрать значение по сцене, если есть подходящий вариант.')}</div><div class="field-modes" role="group" aria-labelledby="label-mode-${f.id}">${[['manual','On'],['off','Off'],['auto','Auto']].map(([mode,label])=>`<button type="button" data-action="fieldMode:${f.id}:${mode}" data-control="${prefix}v-${f.id}" aria-pressed="${a.mode===mode}">${label}</button>`).join('')}</div></div>
+ <div class="mode-row"><div class="mode-label"><span id="label-mode-${f.id}">В промпте</span> ${help('mode-'+f.id,'В промпте',canAuto?'Переключатель включает или убирает параметр. Auto подбирает значение по другим настройкам кадра.':'Переключатель включает или убирает выбранное значение.')}</div><div class="field-modes" role="group" aria-labelledby="label-mode-${f.id}"><button type="button" class="mode-switch" role="switch" aria-label="Включить параметр: ${esc(fieldLabel(f))}" aria-checked="${Boolean(v)}" data-action="fieldSwitch:${f.id}" data-control="${prefix}v-${f.id}"><i aria-hidden="true"></i></button>${canAuto?`<button type="button" class="mode-auto" data-action="fieldMode:${f.id}:auto" aria-pressed="${auto}">Auto</button>`:''}</div></div>
  ${explanation?`<p class="help field-reason">${esc(explanation)}</p>`:''}</div>`;
 }
+const measure=el=>el?.getBoundingClientRect();
+const dockCurrent=()=>document.querySelector('.rail-nav [aria-current=page]');
+const chipKey=el=>el.querySelector('button').dataset.action;
+function motionSnapshot(active){
+ if(reduced())return null;
+ const chips=new Map([...document.querySelectorAll('.selection-chip')].filter(el=>el.offsetWidth).map(el=>[chipKey(el),measure(el)]));
+ const field=active?.closest('.field-modes');
+ const toggle=field?.querySelector('.mode-switch');
+ return {chips,dock:measure(dockCurrent()),route:dockCurrent()?.dataset.action,step:document.querySelector('.builder-progress')?.dataset.step,toggle:toggle?.dataset.action,checked:toggle?.getAttribute('aria-checked')==='true'};
+}
+function restoreMotion(previous){
+ if(!previous)return;
+ const current=dockCurrent(),dock=current?.closest('.rail-nav');
+ if(dock){
+  const highlight=document.createElement('span');
+  highlight.className='dock-highlight';highlight.setAttribute('aria-hidden','true');
+  const dest=measure(current),origin=measure(dock);
+  highlight.style.left=dest.left-origin.left+'px';highlight.style.width=dest.width+'px';
+  dock.prepend(highlight);
+  if(previous.dock?.width&&previous.route!==current.dataset.action){
+   animateSpring(highlight,spring.dock,t=>({transform:`translateX(${(previous.dock.left-dest.left)*(1-t)}px) scaleX(${between(previous.dock.width/dest.width,1,t)})`}));
+   animateSpring(current.querySelector('.tool-tile'),spring.icon,t=>({scale:Math.max(.7,between(.78,1,t))}));
+   animateSpring(current.lastElementChild,spring.label,t=>({clipPath:`inset(0 ${Math.max(0,100*(1-t))}% 0 0)`,opacity:t}));
+  }
+ }
+ for(const el of document.querySelectorAll('.selection-chip')){
+  if(!el.offsetWidth)continue;
+  const old=previous.chips.get(chipKey(el)),next=measure(el);
+  if(old&&(old.x!==next.x||old.y!==next.y))animateSpring(el,spring.tagWidth,t=>({transform:`translate(${(old.x-next.x)*(1-t)}px,${(old.y-next.y)*(1-t)}px)`}));
+  else if(!old&&previous.route==='page:scene')animateSpring(el,spring.tagPop,t=>({scale:between(.5,1,t),opacity:t}));
+ }
+ const progress=document.querySelector('.builder-progress');
+ if(progress&&previous.step!==undefined&&progress.dataset.step!==previous.step){
+  const delta=(+progress.dataset.step-Number(previous.step))/(progress.children.length-2)*100;
+  animateSpring(progress.firstElementChild,spring.step,t=>({width:`${+progress.dataset.fill-delta*(1-t)}%`}),660);
+  animateSpring(progress.querySelector('[aria-current=step]'),spring.stepPop,t=>({scale:between(.78,1,t)}));
+ }
+ if(previous.toggle){
+  const toggle=document.querySelector(`[data-action="${CSS.escape(previous.toggle)}"]`);
+  if(toggle)animateToggle(toggle,+previous.checked,+(toggle.getAttribute('aria-checked')==='true'));
+ }
+}
+function sizeStory(field,move=false){
+ if(!field)return;
+ const from=measure(field).height;
+ field._resize?.cancel();
+ field.style.height='auto';
+ const to=Math.max(22,Math.min(280,field.scrollHeight));
+ field.style.height=to+'px';
+ if(move&&from&&Math.abs(from-to)>1){
+  field._resize=animateSpring(field,spring.prompt,t=>({height:between(from,to,t)+'px'}));
+ }
+}
 function render(active=document.activeElement){
+ const motion=motionSnapshot(active);
  const focused=active?.id,action=active?.dataset.action;
  for(const el of $('editor').querySelectorAll('details[data-section]'))expanded[el.dataset.section]=el.open;
  const isStudio=page==='scene';
@@ -84,25 +152,26 @@ function render(active=document.activeElement){
  document.documentElement.dataset.view=mobileView;
  document.documentElement.dataset.page=isStudio?'studio':'utility';
  const menuOpen=$('header').querySelector('details')?.open;
- $('header').innerHTML=`<div class="toolbar"><button class="brand" type="button" data-action="page:scene"><span>${esc(config.name)}<small>${esc(config.subtitle)}</small></span></button><div class="tools"><details class="utility-menu" ${menuOpen?'open':''}><summary title="Инструменты" aria-label="Инструменты">${ico('ellipsis')}</summary><div>${railItems()}<hr>${button('Импорт JSON','import','upload')}${button('Новая сцена','new','plus')}</div></details></div></div><div class="rail-nav" aria-label="Разделы">${railItems()}</div><div class="rail-bottom">${button('Импорт JSON','import','upload','quiet')}${button('Новая сцена','new','plus','primary')}</div>`;
+ $('header').innerHTML=`<div class="toolbar"><button class="brand" type="button" data-action="page:scene"><span>${esc(config.name)}<small>${esc(config.subtitle)}</small></span></button><div class="tools"><details class="utility-menu" ${menuOpen?'open':''}><summary title="Инструменты" aria-label="Инструменты">${ico('ellipsis')}</summary><div>${railItems()}<hr>${button('Импорт JSON','import','upload')}${button('Новая сцена','new','plus')}</div></details></div></div><div class="bottom-dock"><div class="rail-nav" aria-label="Разделы">${railItems()}</div><div class="rail-bottom">${button('Импорт JSON','import','upload','quiet')}${button('Новая сцена','new','plus','primary')}</div></div>`;
  $('nav').innerHTML=isStudio?`<div class="mobile-tabs">${segmented('view',[['editor',t('Сцена','Scene')],['prompt',t('Промпт','Prompt')]],mobileView)}</div>`:'';
  if(isStudio){
   const resolved=E.resolve(s,D);
   const director=directorUI({s,d:D,resolved,lang:textLang,step:builderStep,open:expanded,select,esc,button,ico,frameTarget});
-  $('editor').innerHTML=`<div class="surface-heading"><h1 tabindex="-1">${t('Сцена','Scene')}</h1>${segmented('mode',[['image',t('Изображение','Image')],['video',t('Видео','Video')]],s.mode)}</div>`+(previous?`<div class="draft-recovery">${button('Вернуть предыдущий черновик','recover','rotate-ccw','quiet')}</div>`:'')+`<div class="model-picker">${modelSelect('model')}</div>`+sceneStep(director.builder)+director.ideas+`<section class="adjustments"><h2>${t('Настройки кадра','Shot settings')}</h2><div class="group-list">${Object.keys(essentials).filter(k=>D.fields.some(f=>f.group===k&&E.active(f,s))).map(k=>parameterStep(k,resolved,director)).join('')}</div></section>`;
+  $('editor').innerHTML=`<div class="surface-heading"><h1 tabindex="-1">${t('Сцена','Scene')}</h1></div>`+(previous?`<div class="draft-recovery">${button('Вернуть предыдущий черновик','recover','rotate-ccw','quiet')}</div>`:'')+sceneStep(director.builder)+director.ideas+`<section class="adjustments"><h2>${t('Настройки кадра','Shot settings')}</h2><div class="group-list">${Object.keys(essentials).filter(k=>D.fields.some(f=>f.group===k&&E.active(f,s))).map(k=>parameterStep(k,resolved,director)).join('')}</div></section>`;
  }else{
   $('editor').innerHTML=`<div class="utility-heading">${button(t('К сцене','Back to scene'),'page:scene','chevron-left','quiet')}<h1 tabindex="-1">${esc(title(page))}</h1></div>`+editor();
  }
  $('output').hidden=!isStudio;
  if(isStudio)output();
  icons();
+ sizeStory($('scene'));
+ restoreMotion(motion);
  const target=focused?$(focused):action?[...document.querySelectorAll('[data-action]')].find(el=>el.dataset.action===action&&el.getClientRects().length):null;
  target?.focus({preventScroll:true});
 }
 function sceneStep(builder){
- const preset=D.presets.find(p=>p.id===s.preset);
  const ratios=['16:9','2.39:1','4:3','9:16','3:4','1:1','3:2','4:5','1.85:1'];
- return `<div class="composer"><div class="composer-head"><label for="scene">Что снимаем?</label><details class="translation"><summary aria-label="Язык описания" title="Язык описания">${ico('languages')} <span>${textLang?'EN':'RU'}</span></summary><div>${segmented('textLang',[[0,'Описание RU'],[1,'Описание EN']],textLang)}</div></details></div><textarea class="story" id="scene" data-text="scene" dir="auto" maxlength="20000" placeholder="${t('Например: ночной трамвай едет по мокрым рельсам','For example: a night tram runs along wet tracks')}">${esc(s.scene[textLang])}</textarea><div class="composer-tools"><div class="format-picker">${select('ratio',t('Формат кадра','Aspect ratio'),[...new Set([...ratios,s.ratio])].map(r=>[r,r]),s.ratio)}</div>${button(preset?preset.label[0]:t('Пресеты','Presets'),'page:presets','layers','quiet')}<button type="button" class="scene-help" data-action="builderToggle" aria-controls="scene-assistant" aria-expanded="${Boolean(expanded.builder)}">${ico('list-plus')}Помочь описать сцену</button></div></div>${builder}
+ return `<div class="composer"><div class="composer-controls">${segmented('mode',[['image',t('Изображение','Image')],['video',t('Видео','Video')]],s.mode)}<div class="model-picker">${modelSelect('model')}</div></div><div class="composer-head"><label for="scene">Что снимаем?</label><details class="translation"><summary aria-label="Язык описания" title="Язык описания">${ico('languages')} <span>${textLang?'EN':'RU'}</span></summary><div>${segmented('textLang',[[0,'Описание RU'],[1,'Описание EN']],textLang)}</div></details></div><div class="prompt-entry"><textarea class="story" id="scene" data-text="scene" dir="auto" maxlength="20000" placeholder="${t('Например: ночной трамвай едет по мокрым рельсам','For example: a night tram runs along wet tracks')}">${esc(s.scene[textLang])}</textarea></div><div class="composer-tools"><div class="format-picker">${select('ratio',t('Формат кадра','Aspect ratio'),[...new Set([...ratios,s.ratio])].map(r=>[r,r]),s.ratio)}</div>${button(t('Пресеты','Presets'),'page:presets','layers','quiet')}<button type="button" class="scene-help" data-action="builderToggle" aria-controls="scene-assistant" aria-expanded="${Boolean(expanded.builder)}">${ico('list-plus')}Помочь описать сцену</button></div></div>${builder}
  <details class="scene-extra" data-section="scene" ${expanded.scene?'open':''}><summary>${t('Объекты и дополнительные указания','Subjects and instructions')}${ico('chevron-down')}</summary><div class="detail-body"><div class="label">${t('Главные объекты','Subjects')}</div><div class="choice-list">${subjects.map(([id,ru,en])=>`<label><input type="checkbox" data-subject="${id}" ${s.subjects.includes(id)?'checked':''}>${esc(t(ru,en))}</label>`).join('')}</div><div class="field"><label for="custom-ratio">${t('Свой формат','Custom ratio')}</label><input id="custom-ratio" data-field="ratio" value="${esc(s.ratio)}"></div>${text('custom',t('Дополнительные указания','Custom instructions'),s.custom[textLang])}</div></details>`;
 }
 function parameterStep(k,resolved,director){
@@ -140,8 +209,8 @@ function editor(){
  if(['history','favorites','customPresets'].includes(page))return entryList();
  if(page==='compare')return comparisonUI([comparison.A,comparison.B??s],{esc,segmented,button,build:(state,n)=>E.build(state,D,n),lang:compareLang,screen:compareView,savedB:Boolean(comparison.B)});
  if(page==='library')return `<div class="library-tabs">${segmented('libraryTab',[['scenes','Готовые сцены'],['diagrams','Схемы кадра']],libraryTab)}</div>${libraryTab==='scenes'?
-  `<div class="reference-list">${references.map(r=>`<article class="reference-row"><div><p class="muted">${esc(r.tag)}</p><h2 id="reference-${r.id}">${esc(r.title)}</h2><p>${esc(r.note)}</p></div><button type="button" class="quiet" data-action="reference:${r.id}" aria-labelledby="open-${r.id} reference-${r.id}">${ico('arrow-up-right')}<span id="open-${r.id}">Открыть</span></button></article>`).join('')}</div>`:
-  `<div class="library-grid">${examples.map(([k,i,ru,en,dr,de])=>`<div class="preset">${diagram(k,i)}<div class="copy"><b>${t(ru,en)}</b><p>${t(dr,de)}</p></div><footer>${button(t('Применить','Apply'),`visual:${k}:${i}`,'check')}</footer></div>`).join('')}</div>`}`;
+  `<div class="library-grid">${references.map(r=>previewCard({id:r.id,folder:'library-images',tag:r.tag,title:r.title,description:r.note,action:'reference:'+r.id})).join('')}</div>`:
+  `<div class="library-grid">${examples.map(([k,i,ru,en,dr])=>`<article class="library-example">${previewCard({id:`${k}-${i}`,folder:'library-images',tag:({shot:'Крупность',comp:'Композиция',direction:'Свет',palette:'Цвет'})[k],title:ru,description:dr,action:`visual:${k}:${i}`})}<details class="library-diagram"><summary>Показать схему ${ico('chevron-down')}</summary>${diagram(k,i)}</details></article>`).join('')}</div>`}`;
  if(page==='guide')return `<div class="glossary">${[
  ['С чего начать','Where to start','Введите описание сцены: промпт появится сразу. Откройте нужную группу, если хотите уточнить кадр.','Enter a scene description to get a prompt immediately. Open any group to refine the shot.'],
  ['Что попадёт в промпт','Auto, Manual, Off','On добавляет выбранное значение. Off убирает его из промпта. Auto ищет подходящий вариант по сцене и может оставить поле пустым.','Auto uses explainable recommendations only with enough context. Manual choices survive presets in keep-manual mode. Off parameters are omitted.'],
@@ -152,15 +221,22 @@ function editor(){
  ['Хранение','Storage','Сцены остаются в этом браузере. История сохраняется только по кнопке. Экспортируйте JSON, чтобы перенести сцену или сохранить резервную копию.','Scenes stay in this browser. History is saved explicitly. Export JSON to move a scene or make a backup.']].map(([r,e,dr,de])=>`<h2>${t(r,e)}</h2><p>${t(dr,de)}</p>`).join('')}</div>`;
  return '';
 }
+function previewCard({id,folder,tag,title,description,action,active}){
+ const key=esc(id);
+ return `<div class="preset preset-preview ${active?'active':''}"><button type="button" data-action="${esc(action)}" ${active===undefined?'':`aria-pressed="${active}"`} aria-labelledby="preview-title-${key}" aria-describedby="preview-desc-${key}"><img src="./${folder}/${key}.webp" alt="" width="640" height="360" loading="lazy" decoding="async"><div class="copy"><span class="eyebrow">${esc(tag)}</span><b id="preview-title-${key}">${esc(title)}</b><div class="preset-detail"><p id="preview-desc-${key}">${esc(description)}</p></div></div></button></div>`;
+}
 function presetList(){
  const needle=query.trim().toLocaleLowerCase('ru');
  return D.presets.filter(p=>(!category||p.category===category)&&[...p.label,...(p.tags??[]),presetCategories[p.category]].join(' ').toLocaleLowerCase('ru').includes(needle)).map(p=>{
-  const desc=Object.entries(p.values).filter(([k])=>['mood','comp','quality','palette'].includes(k)).slice(0,3).map(([k,v])=>D.fields.find(f=>f.id===k).options.find(o=>o.id===v).label[0]).join(' · ');
-  return `<div class="preset ${s.preset===p.id?'active':''}"><button type="button" data-action="preset:${p.id}" aria-pressed="${s.preset===p.id}"><div class="copy"><span class="eyebrow">${esc(presetCategories[p.category])}</span><b>${esc(p.label[0])}</b><p>${esc(desc)}</p></div></button></div>`;
+  const priority=['mood','genre','shot','quality','palette','comp','source','lens'];
+  const fields=Object.entries(p.values).sort(([a],[b])=>(priority.indexOf(a)+1||99)-(priority.indexOf(b)+1||99));
+  const desc=fields.slice(0,4).map(([k,v])=>D.fields.find(f=>f.id===k).options.find(o=>o.id===v).label[0]).join(' · ');
+  return previewCard({id:p.id,folder:'preset-images',tag:presetCategories[p.category],title:p.label[0],description:desc,action:'preset:'+p.id,active:s.preset===p.id});
  }).join('')||'<p class="empty">Ничего не найдено. Измените запрос или выберите другую категорию.</p>';
 }
 function entryList(){const list=entries.filter(e=>page==='favorites'?e.favorite:page==='customPresets'?e.kind==='preset':e.kind==='history');return list.map(e=>`<div class="entry"><span class="eyebrow">${new Date(e.date).toLocaleDateString('ru-RU')}</span><h2>${esc(e.name||e.state.scene[0]||e.state.scene[1]||t('Без названия','Untitled'))}</h2><div class="row">${button(t('Открыть','Open'),'restore:'+e.id,'folder-open')}${button(t(e.favorite?'Убрать из избранного':'В избранное',e.favorite?'Unfavorite':'Favorite'),'favorite:'+e.id,'star')}${iconButton(t('Удалить','Delete'),'delete:'+e.id,'trash-2')}</div></div>`).join('')||`<p class="empty">${t('Пока пусто. Сохраните сцену в панели промпта.','Nothing here yet. Save a scene from the prompt panel.')}</p>`;}
 const result=n=>E.build(s,D,n);
+const displayedPrompt=n=>s.manualOutput[n]??result(n);
 function hasPrompt(){
  const resolved=E.resolve(s,D),g=sceneGraph(s,D,resolved),p=g.physics;
  const activePhysics=p.nodes.some(x=>[p.actors[x.id],p.materials[x.id]].some(y=>y&&Object.values(y).some(v=>Array.isArray(v)?v.length:Boolean(v))));
@@ -176,12 +252,12 @@ function output(){
  panel.innerHTML=`<div class="surface-heading"><h2 tabindex="-1">${t('Промпт','Prompt')}</h2>${segmented('out',[[0,'RU'],[1,'EN'],[2,t('Оба','Both')]],s.out)}</div>
  <div class="model-picker mobile-model">${modelSelect('output-model')}</div>
  ${ready?(s.out===2?[0,1]:[s.out]).map(n=>{
-  const value=result(n),manual=s.manualOutput[n]!==null;
+  const value=displayedPrompt(n),manual=s.manualOutput[n]!==null;
   const missing=['scene','custom',...(s.mode==='video'?['motion']:[])].filter(k=>!s[k][n].trim()&&s[k][1-n].trim());
-  return `<section class="prompt-version"><div class="prompt-version-head"><div class="prompt-meta"><span>${language(n)}</span><span id="count-${n}">${value.length.toLocaleString('ru-RU')} симв.</span></div><div class="prompt-actions">${button('Скопировать','copy:'+n,'copy','primary')}${!manual?iconButton('Редактировать копию','edit:'+n,'pencil'):''}</div></div>
+  return `<section class="prompt-version"><div class="prompt-version-head"><div class="prompt-meta"><span>${language(n)}</span><span id="count-${n}">${value.length.toLocaleString('ru-RU')} симв.</span></div><div class="prompt-actions">${button('Скопировать','copy:'+n,'copy','primary')}</div></div>
   ${missing.length?`<div class="translation-note"><span>${missing.includes('scene')?'Описание':'Часть текста'} на ${language(1-n)}.</span>${button('Добавить версию '+language(n),'editLanguage:'+n+':'+missing[0],'','quiet')}</div>`:''}
-  <div class="prompt-text" tabindex="0" dir="auto">${esc(value)}</div>
-  ${manual?`<div class="manual"><label class="help" for="manual-${n}">Ручная копия · ${language(n)}</label><textarea id="manual-${n}" data-manual="${n}" dir="auto" maxlength="50000">${esc(s.manualOutput[n])}</textarea><div class="row">${button('Скопировать ручную версию','copyManual:'+n,'copy')}${button('Скачать ручную версию TXT','txtManual:'+n,'download','quiet')}${iconButton('Удалить ручную копию','generated:'+n,'trash-2')}</div></div>`:''}</section>`;
+  <textarea class="prompt-text prompt-editor" id="manual-${n}" data-manual="${n}" aria-label="Промпт · ${language(n)}" dir="auto" maxlength="50000">\n${esc(value)}</textarea>
+  <div class="row manual-actions" id="manual-actions-${n}" ${manual?'':'hidden'}>${button('Вернуть автоматический текст','generated:'+n,'rotate-ccw','quiet')}${button('Ручной TXT','txtManual:'+n,'download','quiet')}</div></section>`;
  }).join(''):`<div class="prompt-empty"><span class="empty-mark">${ico('text-align-start')}</span><p>${t('Добавь описание сцены','Add a scene description')}</p></div>`}
  ${warnings.length||s.ignored.length||undo?`<details class="prompt-option warning-group" data-section="warnings"><summary>Проверка параметров <span>${warnings.length}</span>${ico('chevron-down')}</summary><div class="detail-body">${undo?button('Отменить правку','undoFix','undo-2','quiet'):''}${warnings.map(w=>`<div class="warning" data-severity="${w.severity??'warning'}">${severity[w.severity]?`<span class="warning-kind">${severity[w.severity]}</span>`:''}<p>${esc(w.message[0])}</p><div class="row">${w.fix?button(w.severity==='recommendation'?'Применить':'Исправить','fix:'+w.id):''}${button('Оставить как есть','ignore:'+w.id)}</div></div>`).join('')}${s.ignored.length?button('Показать скрытые','unignore'):''}</div></details>`:''}
  <details class="prompt-option" data-section="output-options"><summary>${t('Настройки промпта','Prompt settings')}${ico('chevron-down')}</summary><div class="detail-body"><div class="grid"><div class="field">${select('detail',t('Детализация','Detail'),[['concise',t('Кратко','Concise')],['balanced',t('Основное','Balanced')],['detailed',t('Подробно','Detailed')]],s.detail)}</div><div class="field">${select('promptStyle','Форма текста',[['narrative','Связный'],['structured','По разделам'],['compact','Компактный']],s.promptStyle,'Связный — абзацы. По разделам — техническая разбивка. Компактный — текст без разрывов между абзацами.')}</div></div><p class="help">${t('Синтаксис зависит от модели. Формат и длительность могут настраиваться отдельно на стороне генератора.','Model profiles use the same natural-language syntax.')}</p>
@@ -193,7 +269,29 @@ function output(){
  icons();
 }
 function download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-async function copy(value){try{await navigator.clipboard.writeText(value);notify(t('Скопировано','Copied'));}catch{notify(t('Буфер обмена недоступен. Выделите текст или скачайте TXT.','Clipboard unavailable. Select the text or download TXT.'));}}
+const copyTimers=new WeakMap();
+async function copy(value,control){
+ if(control?.dataset.copyPending)return;
+ if(control){
+  control.dataset.copyPending='true';
+  const inset=(control.offsetWidth-control.offsetHeight)/2;
+  animateSpring(control,spring.submit,t=>({clipPath:`inset(0 ${Math.max(0,inset*t)}px round var(--radius-pill))`}));
+ }
+ try{
+  await navigator.clipboard.writeText(value);
+  if(control?.isConnected){
+   clearTimeout(copyTimers.get(control));
+   control.dataset.copied='true';
+   control.getAnimations().forEach(animation=>animation.cancel());
+   const inset=(control.offsetWidth-control.offsetHeight)/2;
+   animateSpring(control,spring.success,t=>({clipPath:`inset(0 ${Math.max(0,inset*(1-t))}px round var(--radius-pill))`}));
+   animateSpring(control.querySelector('.copy-glyph svg:last-child'),spring.check,t=>({clipPath:`inset(0 ${Math.max(0,100*(1-t))}% 0 0)`}));
+   copyTimers.set(control,setTimeout(()=>delete control.dataset.copied,1600));
+  }
+  notify(t('Скопировано','Copied'));
+ }catch{notify(t('Буфер обмена недоступен. Выделите текст или скачайте TXT.','Clipboard unavailable. Select the text or download TXT.'));}
+ finally{if(control)delete control.dataset.copyPending;}
+}
 function newEntry(kind){const name=kind==='preset'?prompt(t('Название пресета','Preset name'),s.scene[0].slice(0,50)):'';if(kind==='preset'&&!name?.trim())return;entries.unshift({id:crypto.randomUUID(),date:new Date().toISOString(),kind,name:name||'',favorite:false,state:structuredClone(s),prompts:[result(0),result(1)]});entries=entries.slice(0,100);notify(t('Сохранено в этом браузере','Saved in this browser'));}
 function showPage(next){
  const changed=page!==next;
@@ -251,6 +349,7 @@ function positionList(list){
  list.style.left=Math.max(left+edge,Math.min(rect.left,left+width-menuWidth-edge))+'px';
  const below=top+height-rect.bottom-gap-edge,above=rect.top-top-gap-edge;
  const up=below<190&&above>below;
+ list.dataset.side=up?'above':'below';
  list.style.maxHeight=Math.max(40,Math.min(320,up?above:below))+'px';
  list.style.top=(up?rect.top-gap-list.offsetHeight:rect.bottom+gap)+'px';
 }
@@ -444,24 +543,35 @@ document.addEventListener('click',async e=>{
   if(Math.abs(drift)>1)window.scrollBy({top:drift,behavior:'instant'});
   return;
  }
- if(k==='fieldMode'){
+ if(k==='fieldMode'||k==='fieldSwitch'){
   const a=s.values[v]??{mode:'off',value:null,source:'user'};
-  if(a.mode===extra)return;
-  if(extra==='manual'){
-   const value=a.lastValue??a.value??E.resolve(s,D).values[v];
+  const resolved=E.resolve(s,D),current=resolved.values[v];
+  const mode=k==='fieldSwitch'?(current?'off':'manual'):a.mode==='auto'&&a.source!=='preset'?'off':extra;
+  if(a.mode===mode)return;
+  if(mode==='manual'){
+   const value=a.lastValue??a.value??current;
    if(!value){$('menu-'+b.dataset.control).showPopover();return;}
    s.values[v]={mode:'manual',value,source:'user'};
-  }else if(extra==='off')s.values[v]={...a,mode:'off',source:'user'};
+  }else if(mode==='off')s.values[v]={...a,mode:'off',source:'user',lastValue:current??a.lastValue??a.value??null};
   else s.values[v]={mode:'auto',value:null,source:'user',...(a.lastValue||a.value?{lastValue:a.lastValue??a.value}:{})};
   s.ignored=[];save();render(b);return;
  }
  if(k==='removeField'||k==='removeEffect'){
+  const chip=b.closest('li'),rect=measure(chip);
+  if(rect?.width&&!reduced()){
+   const ghost=chip.cloneNode(true);
+   ghost.inert=true;ghost.setAttribute('aria-hidden','true');ghost.classList.add('chip-exit');
+   Object.assign(ghost.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px'});
+   document.body.append(ghost);
+   animateSpring(ghost,spring.tagWidth,t=>({clipPath:`inset(0 ${Math.min(100,Math.max(0,t*100))}% 0 0)`}));
+   animateSpring(ghost,spring.tagFade,t=>({opacity:1-t})).finished.then(()=>ghost.remove(),()=>ghost.remove());
+  }
   const next=b.closest('li')?.nextElementSibling?.querySelector('button')??b.closest('li')?.previousElementSibling?.querySelector('button')??b.closest('.shot-group')?.querySelector('.shot-toggle');
   if(k==='removeField')s.values[v]={mode:'off',value:null,source:'user'};
   else{s.effects=s.effects.filter(id=>id!==v);s.presetEffects=s.presetEffects.filter(id=>id!==v);}
   s.ignored=[];save();render(next);return;
  }
- if(k==='copy')return copy(result(+v));if(k==='copyManual')return copy(s.manualOutput[+v]??'');if(k==='negative')return copy(E.negative(s,s.out===2?0:s.out));
+ if(k==='copy')return copy(displayedPrompt(+v),b);if(k==='negative')return copy(E.negative(s,s.out===2?0:s.out));
  if(k==='txt'){
   const outputs=s.out===2?[0,1]:[s.out],tag=outputs.map(language).join('-').toLowerCase();
   return download('frame-auto-'+tag+'.txt',outputs.map(result).join('\n\n---\n\n'),'text/plain;charset=utf-8');
@@ -516,8 +626,10 @@ document.addEventListener('click',async e=>{
   }
  }
  if(k==='ignore')s.ignored.push(v);if(k==='unignore')s.ignored=[];
- if(k==='edit'){s.manualOutput[+v]=E.build(s,D,+v);save();output();$('manual-'+v).focus();return;}
- if(k==='generated'&&confirm(t('Заменить ручную версию результатом алгоритма?','Replace manual text with generated output?')))s.manualOutput[+v]=null;
+ if(k==='generated'){
+  s.manualOutput[+v]=null;save();output();
+  ($('output').querySelector(`[data-action="copy:${v}"]`)??$('output').querySelector('h2'))?.focus({preventScroll:true});return;
+ }
  if(k==='save')newEntry('history');if(k==='savePreset')newEntry('preset');
  if(k==='favorite'){const entry=entries.find(x=>x.id===v);entry.favorite=!entry.favorite;}
  if(k==='delete'&&confirm(t('Удалить сохранённую сцену?','Delete saved scene?')))entries=entries.filter(x=>x.id!==v);
@@ -555,6 +667,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='preset-search'){query=e.target.value;$('preset-list').innerHTML=presetList();return;}
  if(e.target.dataset.text){
   const k=e.target.dataset.text;
+  if(k==='scene')sizeStory(e.target,true);
   const signature=()=>s.scene.some(x=>x.trim())+':'+detectCues(s.scene.filter(Boolean).join('. ')).join(',');
   const before=k==='scene'?signature():'';
   s[k][textLang]=e.target.value;followDescriptionLanguage();save();
@@ -569,7 +682,13 @@ document.addEventListener('input',e=>{
   }
  }
  if(e.target.dataset.field==='ratio'||e.target.dataset.field==='duration')e.target.setCustomValidity('');
- if(e.target.dataset.manual!==undefined){const n=+e.target.dataset.manual;s.manualOutput[n]=e.target.value;save();}
+ if(e.target.dataset.manual!==undefined){
+  const n=+e.target.dataset.manual,value=e.target.value;
+  s.manualOutput[n]=value===result(n)?null:value;
+  $('manual-actions-'+n).hidden=s.manualOutput[n]===null;
+  $('count-'+n).textContent=value.length.toLocaleString('ru-RU')+' симв.';
+  save();
+ }
  if(e.target.dataset.answer){
   const key=e.target.dataset.answer,answers=s.director.answers;
   (answers[key]??=['',''])[textLang]=e.target.value;

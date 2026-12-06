@@ -74,14 +74,15 @@ export function resolve(s,d){
  const rules=createRules(d);
  for(const c of candidates){const test={...values,[c.field]:c.value};c.score-=rules.filter(r=>matches(r.condition,test)).length*3;}
  candidates.sort((a,b)=>b.score-a.score||a.value.localeCompare(b.value));
+ const compatible=c=>!rules.some(r=>matches(r.condition,{...values,[c.field]:c.value})&&!matches(r.condition,values));
+ const available=new Set(candidates.filter(c=>c.score>0&&active(d.fields.find(f=>f.id===c.field),s)&&compatible(c)).map(c=>c.field));
  for(const c of candidates){
   const f=d.fields.find(f=>f.id===c.field);
   if(s.values[c.field]?.mode!=='auto'||values[c.field]||!active(f,s)||c.score<=0)continue;
-  const proposed={...values,[c.field]:c.value};
-  if(rules.some(r=>matches(r.condition,proposed)&&!matches(r.condition,values)))continue;
+  if(!compatible(c))continue;
   values[c.field]=c.value;reasons[c.field]=c.reason;
  }
- return {values,reasons,candidates};
+ return {values,reasons,candidates,available};
 }
 export function effects(s,d){return [...new Set([...s.effects,...s.presetEffects])].filter(id=>id!==d.effects[7].id||isHuman(s));}
 export function warnings(s,d){
@@ -154,7 +155,7 @@ function modelPrompt(s,n,parts){
 }
 export function build(s,d,n,trace){
  const resolved=resolve(s,d),{values}=resolved;const seen=new Set(),used=new Set();
- const take=k=>{const f=d.fields.find(f=>f.id===k),o=f?.options.find(o=>o.id===values[k]);if(!o||s.values[k]?.mode!=='manual'&&(s.detail==='concise'&&f.level>0||s.detail==='balanced'&&f.level>1))return '';if(o.semanticTags.some(t=>seen.has(t)))return '';o.semanticTags.forEach(t=>seen.add(t));used.add(k);return o.prompt[n];};
+ const take=k=>{const f=d.fields.find(f=>f.id===k),o=f?.options.find(o=>o.id===values[k]);if(!o||s.values[k]?.mode!=='manual'&&!resolved.reasons[k]&&(s.detail==='concise'&&f.level>0||s.detail==='balanced'&&f.level>1))return '';if(o.semanticTags.some(t=>seen.has(t)))return '';o.semanticTags.forEach(t=>seen.add(t));used.add(k);return o.prompt[n];};
  const result=[s.mode==='video'?(n?`A ${s.duration}-second video shot.`:`Видеокадр длительностью ${s.duration} сек.`):(n?'A still image.':'Статичный кадр.')];
  const original=k=>s[k][n].trim()||s[k][1-n].trim();
  const free=k=>{if(original(k))result.push(original(k));};
