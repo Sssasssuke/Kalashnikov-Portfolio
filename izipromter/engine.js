@@ -5,6 +5,7 @@ import {narrative} from './narrative.js';
 import {physicalWarnings} from './physics.js';
 import {contextChecks} from './context-checks.js';
 import {textIssues} from './semantics.js';
+import {mtsBrief,normalizeMts} from './mts.js';
 export const initial=()=>({version:3,lang:0,out:0,theme:'light',mode:'image',subjects:['human'],scene:['',''],custom:['',''],motion:['',''],ratio:'16:9',duration:'5',values:{},effects:[],presetEffects:[],anti:true,restrictions:{sharp:true,hdr:true,glow:true,skin:true,anatomy:true,reflection:true,temporal:true,cgi:false},preset:'',detail:'balanced',promptStyle:'narrative',director:blankScene(),legacyValues:{},model:'Universal',modeModels:{image:'Universal',video:'Universal'},ignored:[],manualOutput:[null,null]});
 export const isHuman=s=>s.subjects.some(x=>['human','group'].includes(x));
 export function active(f,s){
@@ -50,6 +51,7 @@ export function migrate(input,d){
  if(input.anti!==undefined&&typeof input.anti!=='boolean')throw Error('Invalid restrictions');s.anti=input.anti??true;
  for(const k of Object.keys(s.restrictions))if(typeof input.restrictions?.[k]==='boolean')s.restrictions[k]=input.restrictions[k];
  s.preset=typeof input.preset==='string'?input.preset:'';
+ if(input.mts&&typeof input.mts==='object')s.mts=normalizeMts(input.mts);
  s.ignored=Array.isArray(input.ignored)?input.ignored.filter(x=>typeof x==='string').slice(0,100):[];
  if(input.manualOutput){if(!Array.isArray(input.manualOutput)||input.manualOutput.length!==2||input.manualOutput.some(x=>x!==null&&(typeof x!=='string'||x.length>50000)))throw Error('Invalid manual output');s.manualOutput=input.manualOutput;}
  return s;
@@ -154,6 +156,21 @@ function modelPrompt(s,n,parts){
  }
 }
 export function build(s,d,n,trace){
+ const mts=mtsBrief(s,n);
+ if(!mts)return buildCore(s,d,n,trace);
+ const values={...s.values};
+ if(mts.angle)delete values.angle;
+ if(s.mts.space&&values.comp?.value==='comp-symmetrical-composition')delete values.comp;
+ const custom=mts.backdrop?'':(s.custom[n].trim()||s.custom[1-n].trim());
+ const instructions=[custom,...mts.instructions].filter(Boolean).join('\n');
+ if(mts.backdrop){
+  const allowed=new Set(d.fields.filter(f=>['env','light','color'].includes(f.group)).map(f=>f.id));
+  return buildCore({...s,subjects:[],director:blankScene(),scene:[mts.background,mts.background],motion:['',''],
+   values:Object.fromEntries(Object.entries(values).filter(([id])=>allowed.has(id))),custom:[instructions,instructions]},d,n,trace);
+ }
+ return buildCore({...s,values,custom:[instructions,instructions]},d,n,trace);
+}
+function buildCore(s,d,n,trace){
  const resolved=resolve(s,d),{values}=resolved;const seen=new Set(),used=new Set();
  const take=k=>{const f=d.fields.find(f=>f.id===k),o=f?.options.find(o=>o.id===values[k]);if(!o||s.values[k]?.mode!=='manual'&&!resolved.reasons[k]&&(s.detail==='concise'&&f.level>0||s.detail==='balanced'&&f.level>1))return '';if(o.semanticTags.some(t=>seen.has(t)))return '';o.semanticTags.forEach(t=>seen.add(t));used.add(k);return o.prompt[n];};
  const result=[s.mode==='video'?(n?`A ${s.duration}-second video shot.`:`Видеокадр длительностью ${s.duration} сек.`):(n?'A still image.':'Статичный кадр.')];

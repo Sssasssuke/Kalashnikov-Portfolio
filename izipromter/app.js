@@ -12,6 +12,7 @@ import {hasColor,newAccent,newTone,normalizeHex,normalizeTemperature,paletteRole
 import {references,referenceState} from './references.js';
 import {composeFrame,coordinates,frameActive,setFrameTarget} from './framing.js';
 import {comparisonUI} from './comparison.js';
+import {compileMtsPreset,defaultMts,mtsChoices,mtsPresets,normalizeMts} from './mts.js';
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D,s,previous=null,entries=[],page='scene',expanded={},scope='keep',query='',category='',noticeTimer,mobileView='editor',outputPinned=false,studioScroll=0,studioFocus='',textLang=0;
 const viewScroll={editor:0,prompt:0};
@@ -24,8 +25,8 @@ const language=n=>n?'EN':'RU';
 const essentials={art:['mood','genre','capture'],camera:['shot','angle','comp'],light:['source','quality','direction'],body:['action','pose','acting'],env:['space','time','weather'],color:['palette','exposure','processing'],video:['movement']};
 const stepTitle={scene:['Что снимаем?','What are we shooting?'],art:['Художественное направление','Art direction'],camera:['Камера и композиция','Camera and composition'],result:['Готовый промпт','Your prompt']};
 const stepIcons={scene:'clapperboard',art:'palette',camera:'camera',light:'sun',body:'person-standing',env:'map-pin',color:'sliders-horizontal',video:'film',result:'file-text'};
-const utilityPages=['presets','library','compare','history','favorites','customPresets','guide'];
-const title=k=>k==='scene'?'Сцена':k==='compare'?'Сравнение кадров':(stepTitle[k]||groups[k])[0];
+const utilityPages=['presets','mts','library','compare','history','favorites','customPresets','guide'];
+const title=k=>k==='scene'?'Сцена':k==='compare'?'Сравнение кадров':k==='mts'?'Полезно МТС':(stepTitle[k]||groups[k])[0];
 const t=ru=>ru;
 const ico=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
 const tileArt={
@@ -45,7 +46,7 @@ const tileArt={
  color:['#fdabcb','#764ac8','<circle fill="#ffd7a1" cx="7" cy="8" r="4"/><circle fill="#fff" fill-opacity=".85" cx="13" cy="8" r="4"/><circle fill="#91d8ff" fill-opacity=".9" cx="10" cy="13" r="4"/>'],
  video:['#ffbe68','#db6817','<path fill="currentColor" d="M3 5h10v10H3zm11 3 4-2v8l-4-2z"/>']
 };
-const outlineTiles={scene:'scan',art:'sparkles',camera:'camera',light:'sun',body:'person-standing',env:'mountain',color:'palette',video:'video'};
+const outlineTiles={scene:'scan',mts:'smartphone',art:'sparkles',camera:'camera',light:'sun',body:'person-standing',env:'mountain',color:'palette',video:'video'};
 function tile(key){
  const icon=outlineTiles[key];
  if(icon)return `<span class="tool-tile">${ico(icon)}</span>`;
@@ -157,7 +158,7 @@ function render(active=document.activeElement){
  if(isStudio){
   const resolved=E.resolve(s,D);
   const director=directorUI({s,d:D,resolved,lang:textLang,step:builderStep,open:expanded,select,esc,button,ico,frameTarget});
-  $('editor').innerHTML=`<div class="surface-heading"><h1 tabindex="-1">${t('Сцена','Scene')}</h1></div>`+(previous?`<div class="draft-recovery">${button('Вернуть предыдущий черновик','recover','rotate-ccw','quiet')}</div>`:'')+sceneStep(director.builder)+director.ideas+`<section class="adjustments"><h2>${t('Настройки кадра','Shot settings')}</h2><div class="group-list">${Object.keys(essentials).filter(k=>D.fields.some(f=>f.group===k&&E.active(f,s))).map(k=>parameterStep(k,resolved,director)).join('')}</div></section>`;
+  $('editor').innerHTML=`<div class="surface-heading"><h1 tabindex="-1">${t('Сцена','Scene')}</h1></div>`+(previous?`<div class="draft-recovery">${button('Вернуть предыдущий черновик','recover','rotate-ccw','quiet')}</div>`:'')+sceneStep(director.builder)+director.ideas+(s.mts?`<details class="director-panel" data-section="mts-controls" ${expanded['mts-controls']?'open':''}><summary>Настройки МТС${ico('chevron-down')}</summary><div class="director-body">${mtsControls()}</div></details>`:'')+`<section class="adjustments"><h2>${t('Настройки кадра','Shot settings')}</h2><div class="group-list">${Object.keys(essentials).filter(k=>D.fields.some(f=>f.group===k&&E.active(f,s))).map(k=>parameterStep(k,resolved,director)).join('')}</div></section>`;
  }else{
   $('editor').innerHTML=`<div class="utility-heading">${button(t('К сцене','Back to scene'),'page:scene','chevron-left','quiet')}<h1 tabindex="-1">${esc(title(page))}</h1></div>`+editor();
  }
@@ -204,8 +205,40 @@ function parameterStep(k,resolved,director){
  ${k==='video'?text('motion','Что меняется в кадре?',s.motion[textLang]):''}
  ${extra}${advanced||effects?`<details class="advanced" data-section="${key}" ${expanded[key]?'open':''}><summary>Ещё настройки${activeCount?' · '+activeCount:''} ${ico('chevron-down')}</summary>${advanced}${effects}</details>`:''}</div></section>`;
 }
+function mtsControls(){
+ const m=s.mts??defaultMts(),labels={output:'Что генерируем',space:'Место под текст',angle:'Ракурс товара'};
+ const fields=Object.entries(mtsChoices).filter(([k])=>k!=='angle'||m.output!=='backdrop')
+  .map(([k,options])=>`<div class="field">${select('mts-'+k,labels[k],options,m[k])}</div>`).join('');
+ return `<div class="grid mts-options">${fields}</div>${m.output==='backdrop'? `<div class="field"><label for="mts-background">Описание окружения</label><textarea id="mts-background" data-mts-background maxlength="2000" placeholder="Например: серый стол и матовое голубое стекло">${esc(m.background)}</textarea></div>`:''}${s.mts?button('Снять настройки МТС','mtsClear','rotate-ccw','quiet'):''}`;
+}
+function mtsGuide(){
+ return `<details class="mts-guide">
+ <summary><span><strong>Визуальный гайд МТС</strong><small>Как подобрать цвет, свет и композицию перед генерацией</small></span>${ico('chevron-down')}</summary>
+ <div class="mts-guide-body">
+ <dl class="mts-guide-rules">
+ <div><dt>Цвет</dt><dd>Начните с белого, светло-серого или графитового. Синий и голубой добавляют глубину, красный выделяет главное. Жёлтый оставьте для небольших акцентов, если он предусмотрен макетом.</dd></div>
+ <div><dt>Материалы и свет</dt><dd>Стекло, металл и матовые поверхности хорошо работают вместе. Покажите фактуру боковым светом и следите, чтобы блики не скрывали контур товара.</dd></div>
+ <div><dt>Люди в кадре</dt><dd>Покажите узнаваемый момент: человек смотрит фото, слушает музыку или отвечает на звонок. Живой жест, тёплый свет и несколько планов добавят кадру глубины.</dd></div>
+ <div><dt>Композиция</dt><dd>У кадра должен быть один главный объект. Если нужен заголовок, заранее выберите «Место под текст» и оставьте там спокойный участок без бликов и деталей.</dd></div>
+ </dl>
+ <section class="mts-guide-checks" aria-labelledby="mts-guide-checks-title">
+ <h2 id="mts-guide-checks-title">Обязательно перед сдачей</h2>
+ <ul>
+ <li>Сверьте товар с референсом: цвет, пропорции, камеры, кнопки и разъёмы. Если модель меняет детали, выберите «Только окружение» и вставьте официальный пакшот.</li>
+ <li>Не генерируйте логотип, цену, текст или интерфейс. Добавляйте их в макете из утверждённых исходников.</li>
+ <li>Проверьте итоговый кроп и читаемость заголовка в нужном формате. Цвета, шрифт и логотип сверяйте с гайдлайном конкретной кампании.</li>
+ </ul>
+ </section>
+ <p class="mts-guide-source">По материалам «МТС. Новый визуальный стиль», концепт №1. Для кампании действуют её утверждённые гайдлайны.</p>
+ </div></details>`;
+}
+function mtsPage(){
+ return `${mtsGuide()}<section class="mts-tools" aria-label="Настройки для МТС">${mtsControls()}</section>
+ <div class="preset-grid mts-presets">${mtsPresets.map(p=>`<article class="preset mts-preset${s.mts?.preset===p.id?' active':''}"><img class="mts-preview" src="./mts-images/${p.id}.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><div class="mts-card-copy"><h2><button type="button" class="mts-card-toggle" data-action="mtsPreview:${p.id}" aria-expanded="false" aria-controls="mts-detail-${p.id}">${esc(p.title)}</button></h2><div class="mts-card-reveal" id="mts-detail-${p.id}"><div><p>${esc(p.note)}</p><div class="row"><button type="button" class="primary" data-action="mtsPreset:${p.id}" aria-label="Применить пресет: ${esc(p.title)}">${ico('sliders-horizontal')}Применить</button><button type="button" class="quiet" data-action="mtsExample:${p.id}" aria-label="Открыть пример: ${esc(p.title)}">${ico('arrow-up-right')}Пример</button></div></div></div></div></article>`).join('')}</div>`;
+}
 function editor(){
- if(page==='presets')return `<p class="muted intro-copy">Пресет меняет настройки кадра, а не сюжет.</p><div class="grid preset-filters"><div class="field">${select('scope','Как применить',[['keep','Сохранить ручные настройки'],['replace','Заменить параметры'],['art','Только замысел'],['lightColor','Только свет и цвет']],scope,'Выберите, какие настройки может поменять пресет.')}</div><div class="field">${select('category','Категория',[['','Все категории'],...Object.entries(presetCategories)],category,'Показывает пресеты только из выбранной группы.')}</div></div><input class="filter" id="preset-search" type="search" placeholder="Найти пресет" aria-label="Поиск пресетов" value="${esc(query)}"><div class="preset-grid" id="preset-list">${presetList()}</div>`;
+ if(page==='mts')return mtsPage();
+ if(page==='presets')return `<p class="muted intro-copy">Пресет меняет настройки кадра, а не сюжет.</p><div class="mts-shortcut">${button('Полезно МТС','page:mts','smartphone','quiet')}</div><div class="grid preset-filters"><div class="field">${select('scope','Как применить',[['keep','Сохранить ручные настройки'],['replace','Заменить параметры'],['art','Только замысел'],['lightColor','Только свет и цвет']],scope,'Выберите, какие настройки может поменять пресет.')}</div><div class="field">${select('category','Категория',[['','Все категории'],...Object.entries(presetCategories)],category,'Показывает пресеты только из выбранной группы.')}</div></div><input class="filter" id="preset-search" type="search" placeholder="Найти пресет" aria-label="Поиск пресетов" value="${esc(query)}"><div class="preset-grid" id="preset-list">${presetList()}</div>`;
  if(['history','favorites','customPresets'].includes(page))return entryList();
  if(page==='compare')return comparisonUI([comparison.A,comparison.B??s],{esc,segmented,button,build:(state,n)=>E.build(state,D,n),lang:compareLang,screen:compareView,savedB:Boolean(comparison.B)});
  if(page==='library')return `<div class="library-tabs">${segmented('libraryTab',[['scenes','Готовые сцены'],['diagrams','Схемы кадра']],libraryTab)}</div>${libraryTab==='scenes'?
@@ -241,7 +274,7 @@ function hasPrompt(){
  const resolved=E.resolve(s,D),g=sceneGraph(s,D,resolved),p=g.physics;
  const activePhysics=p.nodes.some(x=>[p.actors[x.id],p.materials[x.id]].some(y=>y&&Object.values(y).some(v=>Array.isArray(v)?v.length:Boolean(v))));
  const hasLook=g.look.accents.length>0||g.look.tonality||Object.values(g.look.tones).some(hasColor)||g.relations.some(r=>r.type==='illuminated_by');
- return [...s.scene,...s.custom,...(s.mode==='video'?s.motion:[])].some(x=>x.trim())||Object.keys(resolved.values).length>0||frameActive(g.frame)||hasLook||s.director.confirmed.length>0||activePhysics||E.effects(s,D).length>0||s.manualOutput.some(x=>x?.trim());
+ return Boolean(s.mts)||[...s.scene,...s.custom,...(s.mode==='video'?s.motion:[])].some(x=>x.trim())||Object.keys(resolved.values).length>0||frameActive(g.frame)||hasLook||s.director.confirmed.length>0||activePhysics||E.effects(s,D).length>0||s.manualOutput.some(x=>x?.trim());
 }
 function output(){
  const panel=$('output'), open=new Set([...panel.querySelectorAll('details[open]')].map(el=>el.dataset.section));
@@ -608,6 +641,23 @@ document.addEventListener('click',async e=>{
  if(k==='out'){s.out=+v;outputPinned=true;save();output();return;}if(k==='mode')s=E.switchMode(s,v);
  if(k==='recover'&&previous){if(replaceDraft(previous))notify('Предыдущий черновик восстановлен');return;}
  if(k==='new'){if(!confirm('Начать новую сцену? Текущую можно будет вернуть.'))return;return replaceDraft(E.initial());}
+ if(k==='mtsPreview'){
+  b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'));
+  return;
+ }
+ if(k==='mtsPreset'||k==='mtsExample'){
+  const preset=mtsPresets.find(p=>p.id===v);if(!preset)return;
+  const base=k==='mtsExample'?{...E.initial(),model:s.modeModels.image,modeModels:s.modeModels,out:s.out}:s;
+  const next=E.applyPreset(base,compileMtsPreset(preset,D),D);
+  next.mts=defaultMts(preset);next.detail='detailed';
+  if(k==='mtsExample'){next.scene=[...preset.scene];next.subjects=[...preset.subjects];}
+  expanded['mts-controls']=true;replaceDraft(next);
+  notify(k==='mtsExample'?'Пример открыт':'Пресет МТС применён');
+  return;
+ }
+ if(k==='mtsClear'){
+  delete s.mts;save();render();return;
+ }
  if(k==='preset'){s=E.applyPreset(s,D.presets.find(p=>p.id===v),D,scope);mobileView='editor';save();navigate('scene');notify(t('Пресет применён','Preset applied'));return;}
  if(k==='visual'){const f=D.fields.find(f=>f.id===v);s.values[v]={mode:'manual',value:f.options[+extra].id,source:'user'};notify(t('Параметр применён','Parameter applied'));}
  if(k==='fix'){
@@ -645,6 +695,11 @@ document.addEventListener('click',async e=>{
  save();render(b);
 });
 document.addEventListener('input',e=>{
+ if(s&&e.target.hasAttribute('data-mts-background')){
+  s.mts={...(s.mts??defaultMts()),background:e.target.value};save();
+  if(page==='scene')output();
+  return;
+ }
  if(!s)return;
  if(e.target.dataset.frameName!==undefined){
   const p=currentFrameTarget(),item=s.director.layout.extras.find(x=>x.id===p.id);
@@ -729,6 +784,11 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const el=e.target,k=el.dataset.field==='output-model'?'model':el.dataset.field;if(!s)return;
  const trigger=$('trigger-'+el.id);
+ if(k?.startsWith('mts-')){
+  const key=k.slice(4);
+  if(!Object.hasOwn(mtsChoices,key))return;
+  s.mts=normalizeMts({...s.mts,[key]:el.value});save();render(trigger);return;
+ }
  if(k?.startsWith('dir-')){
   const director=s.director;
   const light=k.match(/^dir-(light-[a-z0-9-]+)-(type|role|area|direction|power|color|target|temperature|quality|size|falloff|distance|visibility|sourceId)$/);
