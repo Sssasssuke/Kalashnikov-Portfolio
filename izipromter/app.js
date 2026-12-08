@@ -53,8 +53,9 @@ function tile(key){
  const [top,bottom,shape]=tileArt[key];
  return `<span class="tool-tile" style="--tile-top:${top};--tile-bottom:${bottom}"><svg viewBox="0 0 20 20" aria-hidden="true">${shape}</svg></span>`;
 }
-function railItems(){
- return ['scene',...utilityPages].map(k=>`<button type="button" class="rail-item" data-action="page:${k}" aria-label="${esc(title(k))}" title="${esc(title(k))}" ${k===page?'aria-current="page"':''}>${tile(k)}<span>${esc(title(k))}</span></button>`).join('');
+const dockLabels={scene:'Сцена',presets:'Пресеты',mts:'МТС',library:'Библиотека',compare:'Сравнить',history:'История',favorites:'Избранное',customPresets:'Мои',guide:'Гайд'};
+function railItems(labels={}){
+ return ['scene',...utilityPages].map(k=>`<button type="button" class="rail-item" data-action="page:${k}" aria-label="${esc(title(k))}" title="${esc(title(k))}" ${k===page?'aria-current="page"':''}>${tile(k)}<span class="rail-label">${esc(labels[k]??title(k))}</span></button>`).join('');
 }
 const button=(text,action,icon='',cls='')=>{
  const content=icon==='copy'&&action.startsWith('copy:')
@@ -153,7 +154,7 @@ function render(active=document.activeElement){
  document.documentElement.dataset.view=mobileView;
  document.documentElement.dataset.page=isStudio?'studio':'utility';
  const menuOpen=$('header').querySelector('details')?.open;
- $('header').innerHTML=`<div class="toolbar"><button class="brand" type="button" data-action="page:scene"><span>${esc(config.name)}<small>${esc(config.subtitle)}</small></span></button><div class="tools"><details class="utility-menu" ${menuOpen?'open':''}><summary title="Инструменты" aria-label="Инструменты">${ico('ellipsis')}</summary><div>${railItems()}<hr>${button('Импорт JSON','import','upload')}${button('Новая сцена','new','plus')}</div></details></div></div><div class="bottom-dock"><div class="rail-nav" aria-label="Разделы">${railItems()}</div><div class="rail-bottom">${button('Импорт JSON','import','upload','quiet')}${button('Новая сцена','new','plus','primary')}</div></div>`;
+ $('header').innerHTML=`<div class="toolbar"><button class="brand" type="button" data-action="page:scene"><span>${esc(config.name)}<small>${esc(config.subtitle)}</small></span></button><div class="tools"><details class="utility-menu" ${menuOpen?'open':''}><summary title="Инструменты" aria-label="Инструменты">${ico('ellipsis')}</summary><div>${railItems()}<hr>${button('Импорт JSON','import','upload')}${button('Новая сцена','new','plus')}</div></details></div></div><div class="bottom-dock"><div class="rail-nav" aria-label="Разделы">${railItems(dockLabels)}</div><div class="rail-bottom">${button('Импорт JSON','import','upload','quiet')}${button('Новая сцена','new','plus','primary')}</div></div>`;
  $('nav').innerHTML=isStudio?`<div class="mobile-tabs">${segmented('view',[['editor',t('Сцена','Scene')],['prompt',t('Промпт','Prompt')]],mobileView)}</div>`:'';
  if(isStudio){
   const resolved=E.resolve(s,D);
